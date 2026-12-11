@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오늘 저녁 뭐 먹지?</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#ff9966,#ff5e62);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    color:white;
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+#wheel-container{
+    position:relative;
+}
+
+#wheel{
+    width:400px;
+    height:400px;
+    border-radius:50%;
+    border:8px solid white;
+    transition:transform 5s ease-out;
+    box-shadow:0 0 20px rgba(0,0,0,.3);
+}
+
+#pointer{
+    width:0;
+    height:0;
+    border-left:20px solid transparent;
+    border-right:20px solid transparent;
+    border-top:40px solid #fff;
+    position:absolute;
+    top:-20px;
+    left:50%;
+    transform:translateX(-50%);
+}
+
+button{
+    margin-top:30px;
+    padding:15px 35px;
+    border:none;
+    border-radius:10px;
+    background:#fff;
+    color:#ff5e62;
+    font-size:20px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    background:#f5f5f5;
+}
+
+#result{
+    margin-top:25px;
+    font-size:30px;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
+
+<div id="wheel-container">
+    <div id="pointer"></div>
+    <canvas id="wheel" width="400" height="400"></canvas>
+</div>
+
+<button onclick="spin()">룰렛 돌리기</button>
+
+<div id="result"></div>
+
+<script>
+const options = [
+    "피자",
+    "치킨",
+    "마라탕",
+    "탕수육",
+    "햄버거",
+    "샌드위치"
+];
+
+const colors = [
+    "#FF6B6B",
+    "#4ECDC4",
+    "#FFE66D",
+    "#6A4C93",
+    "#F3722C",
+    "#43AA8B"
+];
+
+const canvas = document.getElementById('wheel');
+const ctx = canvas.getContext('2d');
+
+const center = 200;
+const radius = 200;
+const arc = (2 * Math.PI) / options.length;
+
+function drawWheel(){
+    options.forEach((item,index)=>{
+        const angle=index*arc;
+
+        ctx.beginPath();
+        ctx.moveTo(center,center);
+        ctx.arc(center,center,radius,angle,angle+arc);
+        ctx.fillStyle=colors[index];
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(center,center);
+        ctx.rotate(angle+arc/2);
+
+        ctx.fillStyle="white";
+        ctx.font="bold 22px Arial";
+        ctx.textAlign="right";
+        ctx.fillText(item,170,10);
+
+        ctx.restore();
+    });
+}
+
+drawWheel();
+
+let currentRotation=0;
+
+function spin(){
+
+    const randomIndex=Math.floor(Math.random()*options.length);
+
+    const sectorAngle=360/options.length;
+
+    const finalAngle=
+        360*6 +
+        (360-(randomIndex*sectorAngle)-sectorAngle/2);
+
+    currentRotation += finalAngle;
+
+    canvas.style.transform=`rotate(${currentRotation}deg)`;
+
+    setTimeout(()=>{
+        document.getElementById('result').innerHTML=
+            `🎉 오늘 저녁은 <br><span style="font-size:40px">${options[randomIndex]}</span>`;
+    },5000);
+}
+</script>
+
+</body>
+</html>
